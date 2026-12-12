@@ -220,8 +220,8 @@ function MailForm({ on }: { on: boolean }) {
     <form ref={formRef} data-on={on} style={{ animationDelay: "1200ms" }}
       onSubmit={(e) => {
         e.preventDefault();
-        emailjs.init(import.meta.env.VITE_EMAILJS_PUBLIC_KEY);
-        emailjs.send("service_5q9mo5t", import.meta.env.VITE_EMAILJS_TEMPLATE_ID, {
+        emailjs.init(import.meta.env["VITE_EMAILJS_PUBLIC_KEY"]);
+        emailjs.send("service_5q9mo5t", import.meta.env["VITE_EMAILJS_TEMPLATE_ID"], {
           from_email: v,
           message: message,
           reply_to: v,
