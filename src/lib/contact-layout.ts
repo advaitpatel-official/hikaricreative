@@ -27,13 +27,20 @@ export function getContactLayout(
   message: string,
   columnWidth: number,
   measure: (line: string) => number = (line) => line.length * 8,
-  chrome: ContactChrome = { email: DEFAULT_EMAIL_CHROME, message: DEFAULT_MESSAGE_CHROME },
+  chrome: ContactChrome = {
+    email: DEFAULT_EMAIL_CHROME,
+    message: DEFAULT_MESSAGE_CHROME,
+  },
 ): ContactLayout {
   const maxWidth = Math.max(0, columnWidth);
   const minWidth = Math.min(MIN_CONTACT_WIDTH, maxWidth);
   const emailNeeded = Math.ceil(maxLineWidth(email, measure)) + chrome.email;
-  const messageNeeded = Math.ceil(maxLineWidth(message, measure)) + chrome.message;
-  const width = Math.min(maxWidth, Math.max(minWidth, emailNeeded, messageNeeded));
+  const messageNeeded =
+    Math.ceil(maxLineWidth(message, measure)) + chrome.message;
+  const width = Math.min(
+    maxWidth,
+    Math.max(minWidth, emailNeeded, messageNeeded),
+  );
   return {
     width,
     emailWraps: emailNeeded > maxWidth,

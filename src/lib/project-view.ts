@@ -25,8 +25,16 @@ export function consumeHomeReturn(): HomeReturnPosition | null {
     sessionStorage.removeItem(HOME_RETURN_KEY);
     if (!value) return null;
     const parsed = JSON.parse(value) as Partial<HomeReturnPosition>;
-    if (typeof parsed.scrollY !== "number" || !Number.isFinite(parsed.scrollY) || parsed.scrollY < 0) return null;
-    return { scrollY: parsed.scrollY, projectsExpanded: parsed.projectsExpanded === true };
+    if (
+      typeof parsed.scrollY !== "number" ||
+      !Number.isFinite(parsed.scrollY) ||
+      parsed.scrollY < 0
+    )
+      return null;
+    return {
+      scrollY: parsed.scrollY,
+      projectsExpanded: parsed.projectsExpanded === true,
+    };
   } catch {
     return null;
   }

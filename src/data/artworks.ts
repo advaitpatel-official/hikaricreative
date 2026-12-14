@@ -9,28 +9,49 @@ export type Artwork = {
 };
 
 const formats = [
-  [4, 5], [3, 2], [1, 1], [2, 3], [16, 9], [3, 4], [5, 4], [9, 16],
+  [4, 5],
+  [3, 2],
+  [1, 1],
+  [2, 3],
+  [16, 9],
+  [3, 4],
+  [5, 4],
+  [9, 16],
 ] as const;
 
 export function getFolderArtworks(images: Record<string, string>): Artwork[] {
-  return Object.entries(images).sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
+  return Object.entries(images)
+    .sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
     .map(([path, image]) => {
       const name = path.split("/").at(-1) ?? "Artwork";
-      const title = name.replace(/(?:\.asset\.json|\.[^.]+)$/, "").replace(/[-_]/g, " ");
+      const title = name
+        .replace(/(?:\.asset\.json|\.[^.]+)$/, "")
+        .replace(/[-_]/g, " ");
       return { id: path, title, image, width: 1, height: 1 };
     });
 }
 
 // Image imports stay browser-safe; no file-system access is needed at runtime.
-const imageFiles = import.meta.glob<string>("../assets/artwork/**/*.{png,jpg,jpeg,webp,avif,gif,svg,PNG,JPG,JPEG,WEBP}", {
-  eager: true, query: "?url", import: "default",
-});
-const pointers = import.meta.glob<{ url: string }>("../assets/artwork/**/*.asset.json", {
-  eager: true, import: "default",
-});
+const imageFiles = import.meta.glob<string>(
+  "../assets/artwork/**/*.{png,jpg,jpeg,webp,avif,gif,svg,PNG,JPG,JPEG,WEBP}",
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  },
+);
+const pointers = import.meta.glob<{ url: string }>(
+  "../assets/artwork/**/*.asset.json",
+  {
+    eager: true,
+    import: "default",
+  },
+);
 const folderArtworks = getFolderArtworks({
   ...imageFiles,
-  ...Object.fromEntries(Object.entries(pointers).map(([path, pointer]) => [path, pointer.url])),
+  ...Object.fromEntries(
+    Object.entries(pointers).map(([path, pointer]) => [path, pointer.url]),
+  ),
 });
 
 // Keep 40 varied placeholders only while the artwork folder is empty.
@@ -44,7 +65,8 @@ const placeholders: Artwork[] = Array.from({ length: 40 }, (_, index) => {
   };
 });
 
-export const artworks: Artwork[] = folderArtworks.length > 0 ? folderArtworks : placeholders;
+export const artworks: Artwork[] =
+  folderArtworks.length > 0 ? folderArtworks : placeholders;
 
 export const INITIAL_ARTWORK_COUNT = 4;
 
@@ -54,14 +76,18 @@ type ArtworkColumn = { initial: Artwork[]; additional: Artwork[] };
  * Split artworks into two columns that stay level: counts never differ by more than one,
  * and within each pair the taller work goes to whichever column is currently shorter.
  */
-export function getArtworkColumns(items: Artwork[], initialCount = INITIAL_ARTWORK_COUNT) {
+export function getArtworkColumns(
+  items: Artwork[],
+  initialCount = INITIAL_ARTWORK_COUNT,
+) {
   const columns: [ArtworkColumn, ArtworkColumn] = [
     { initial: [], additional: [] },
     { initial: [], additional: [] },
   ];
   const heights: [number, number] = [0, 0];
   const counts: [number, number] = [0, 0];
-  const tall = (artwork: Artwork) => 1 / getArtworkRatio(artwork.width, artwork.height);
+  const tall = (artwork: Artwork) =>
+    1 / getArtworkRatio(artwork.width, artwork.height);
   const place = (artwork: Artwork, side: 0 | 1, part: keyof ArtworkColumn) => {
     columns[side][part].push(artwork);
     heights[side] += tall(artwork);
@@ -79,7 +105,8 @@ export function getArtworkColumns(items: Artwork[], initialCount = INITIAL_ARTWO
       const shorter: 0 | 1 = heights[0] <= heights[1] ? 0 : 1;
       const other: 0 | 1 = shorter === 0 ? 1 : 0;
       if (!second) {
-        const side = counts[0] === counts[1] ? shorter : counts[0] < counts[1] ? 0 : 1;
+        const side =
+          counts[0] === counts[1] ? shorter : counts[0] < counts[1] ? 0 : 1;
         place(first, side, part);
       } else if (tall(first) >= tall(second)) {
         place(first, shorter, part);
@@ -94,7 +121,10 @@ export function getArtworkColumns(items: Artwork[], initialCount = INITIAL_ARTWO
 }
 
 export function getArtworkRatio(width: number, height: number): number {
-  return Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0
+  return Number.isFinite(width) &&
+    Number.isFinite(height) &&
+    width > 0 &&
+    height > 0
     ? width / height
     : 1;
 }

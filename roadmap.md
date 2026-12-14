@@ -5,7 +5,6 @@
 - [x] Use smaller zoom increments in the viewer.
 - [x] Allow zooming out further and panning while zoomed out.
 
-
 - [x] Remove the notes section and dock entry so contact follows the artwork gallery directly.
 - [x] Preserve the exact gallery scroll position throughout viewer closing.
 - [x] Make wheel and button zoom use the same fixed increment and allow zooming below the fitted size.

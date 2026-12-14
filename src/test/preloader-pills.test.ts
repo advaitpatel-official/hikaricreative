@@ -12,7 +12,8 @@ describe("loading pills", () => {
         expect(Number.isInteger(l.xs[i])).toBe(true);
         const current = l.xs[i];
         const previous = l.xs[i - 1];
-        if (current !== undefined && previous !== undefined) expect(current - previous).toBe(l.pillWidth + l.gap);
+        if (current !== undefined && previous !== undefined)
+          expect(current - previous).toBe(l.pillWidth + l.gap);
       }
       expect((l.xs[19] ?? 0) + l.pillWidth).toBe(l.width);
       expect(l.radius).toBe(l.pillWidth / 2);
